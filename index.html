@@ -1,0 +1,614 @@
+<!-- ... existing code ... -->
+            <!-- VISTA 1: PANTALLA DE BLOQUEO / ACCESO CON PIN MAESTRO -->
+            <div id="admin-login-view" class="py-2">
+                <div class="text-center mb-6">
+                    <div class="w-14 h-14 rounded-full bg-gold-400/15 border border-gold-400/45 flex items-center justify-center text-gold-300 mx-auto mb-3 shadow-lg">
+                        <i data-lucide="shield-check" class="w-7 h-7"></i>
+                    </div>
+                    <p class="text-[10px] uppercase tracking-[0.3em] text-gold-300 font-semibold">Área Privada</p>
+                    <h3 class="font-display text-2xl font-semibold text-champagne-50 tracking-wide mt-1">
+                        Panel de Anfitrión
+                    </h3>
+                    <p class="text-xs text-champagne-300/80 mt-2 max-w-sm mx-auto leading-relaxed">
+                        Ingresa tu PIN maestro para crear enlaces personalizados con límite de lugares y gestionar tu lista de invitados.
+                    </p>
+                </div>
+
+                <!-- Acceso con PIN maestro -->
+                <form onsubmit="verifyMasterPin(event)" class="space-y-3">
+                    <input type="password" id="master-pin-input" maxlength="8" required placeholder="Ingresa tu PIN maestro"
+                        class="w-full px-4 py-3 rounded-xl bg-obsidian-950 text-champagne-50 placeholder-champagne-400/40 border border-gold-400/35 focus:border-gold-300 outline-none text-sm tracking-[0.3em] text-center">
+                    <button type="submit"
+                        class="w-full py-3 rounded-xl bg-gradient-to-r from-gold-300 via-gold-400 to-gold-300 hover:brightness-110 text-obsidian-950 text-xs uppercase tracking-[0.18em] font-semibold shadow-lg transition-all active:scale-95">
+                        Desbloquear Panel
+                    </button>
+                </form>
+                <p id="login-error-msg" class="hidden text-center text-xs text-red-400 mt-3"></p>
+            </div>
+
+            <!-- VISTA 2: PANEL AUTENTICADO DEL ANFITRIÓN -->
+            <div id="admin-dashboard-view" class="hidden">
+                <!-- Cabecera de sesión activa -->
+                <div class="flex items-center justify-between gap-3 pb-4 mb-5 border-b border-gold-400/25">
+                    <div class="flex items-center gap-3 min-w-0">
+                        <div class="w-10 h-10 rounded-full bg-gold-400/15 border border-gold-400/60 flex items-center justify-center text-gold-300 font-display font-bold text-xs shrink-0">
+                            MR
+                        </div>
+                        <div class="min-w-0">
+                            <p class="font-display text-sm font-semibold text-champagne-50 truncate">
+                                María del Rosario
+                            </p>
+                            <p class="text-[11px] text-gold-300/80 truncate">
+                                WhatsApp RSVP: +52 924 138 4814
+                            </p>
+                        </div>
+                    </div>
+                    <button type="button" onclick="signOutHost()"
+                        class="inline-flex items-center gap-1.5 text-[10px] uppercase tracking-wider text-champagne-300 hover:text-red-300 bg-obsidian-950 border border-champagne-400/25 px-3 py-1.5 rounded-full transition-colors shrink-0">
+                        <i data-lucide="log-out" class="w-3 h-3"></i>
+                        Bloquear
+                    </button>
+                </div>
+
+                <!-- Formulario para crear y guardar invitación -->
+                <div class="space-y-4">
+                    <div>
+                        <label class="block text-[11px] uppercase tracking-[0.2em] font-medium text-champagne-200 mb-1.5">
+                            Nombre del Invitado o Familia *
+                        </label>
+                        <input type="text" id="admin-guest-name" oninput="updateGeneratedLink()" placeholder="Ej. Familia Hernández Ruiz"
+                            class="w-full px-4 py-2.5 rounded-xl bg-obsidian-950 text-champagne-50 border border-gold-400/35 focus:border-gold-300 outline-none text-sm">
+                    </div>
+
+                    <div class="grid grid-cols-2 gap-3">
+                        <div>
+                            <label class="block text-[11px] uppercase tracking-[0.2em] font-medium text-champagne-200 mb-1.5">
+                                Límite de Pases
+                            </label>
+                            <select id="admin-passes" onchange="updateGeneratedLink()"
+                                class="w-full px-3.5 py-2.5 rounded-xl bg-obsidian-950 text-champagne-50 border border-gold-400/35 focus:border-gold-300 outline-none text-sm">
+                                <option value="1">1 pase</option>
+                                <option value="2" selected>2 pases</option>
+                                <option value="3">3 pases</option>
+                                <option value="4">4 pases</option>
+                                <option value="5">5 pases</option>
+                                <option value="6">6 pases</option>
+                                <option value="8">8 pases</option>
+                                <option value="10">10 pases</option>
+                            </select>
+                        </div>
+
+                        <div>
+                            <label class="block text-[11px] uppercase tracking-[0.2em] font-medium text-champagne-200 mb-1.5">
+                                WhatsApp Destino
+                            </label>
+                            <input type="tel" id="admin-phone" oninput="updateGeneratedLink()" value="529241384814"
+                                class="w-full px-3.5 py-2.5 rounded-xl bg-obsidian-950 text-champagne-50 border border-gold-400/35 focus:border-gold-300 outline-none text-sm">
+                        </div>
+                    </div>
+
+                    <!-- Enlace generado -->
+                    <div class="bg-obsidian-950/90 border border-champagne-300/20 rounded-xl p-3.5">
+                        <p class="text-[10px] uppercase tracking-[0.2em] text-gold-300 font-semibold mb-1">Enlace personalizado:</p>
+                        <p id="generated-url-display" class="text-xs text-champagne-200/85 break-all font-mono select-all"></p>
+                    </div>
+
+                    <!-- Acciones rápidas -->
+                    <div class="grid grid-cols-1 sm:grid-cols-3 gap-2">
+                        <button type="button" onclick="saveAndCopyGuestLink()"
+                            class="inline-flex items-center justify-center gap-1.5 bg-gradient-to-r from-gold-300 via-gold-400 to-gold-300 text-obsidian-950 uppercase tracking-wider font-semibold text-[11px] py-3 px-3 rounded-xl shadow-md active:scale-95 transition-all">
+                            <i data-lucide="save" class="w-3.5 h-3.5"></i>
+                            Guardar y Copiar
+                        </button>
+
+                        <button type="button" onclick="shareGuestViaWhatsApp()"
+                            class="inline-flex items-center justify-center gap-1.5 bg-obsidian-800 hover:bg-obsidian-700 text-gold-200 border border-gold-400/40 uppercase tracking-wider font-medium text-[11px] py-3 px-3 rounded-xl active:scale-95 transition-all">
+                            <i data-lucide="send" class="w-3.5 h-3.5 text-gold-400"></i>
+                            Enviar WA
+                        </button>
+
+                        <button type="button" onclick="applyPreviewInPage()"
+                            class="inline-flex items-center justify-center gap-1.5 bg-obsidian-800 hover:bg-obsidian-700 text-champagne-100 border border-champagne-400/30 uppercase tracking-wider font-medium text-[11px] py-3 px-3 rounded-xl active:scale-95 transition-all">
+                            <i data-lucide="eye" class="w-3.5 h-3.5 text-gold-300"></i>
+                            Probar aquí
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Lista de invitados guardados localmente en el navegador -->
+                <div class="mt-6 pt-5 border-t border-gold-400/25">
+                    <div class="flex items-center justify-between mb-3">
+                        <p class="text-[11px] uppercase tracking-[0.2em] text-gold-300 font-semibold">
+                            Invitaciones Creadas (<span id="saved-guests-count">0</span>)
+                        </p>
+                        <span id="total-passes-sum" class="text-[11px] text-champagne-300/75">
+                            0 pases asignados
+                        </span>
+                    </div>
+
+                    <div id="saved-guests-list" class="space-y-2 max-h-52 overflow-y-auto pr-1">
+                        <p class="text-xs text-champagne-400/60 text-center py-4 italic">
+                            Aún no hay invitados guardados en este dispositivo.
+                        </p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Notificación Toast Flotante -->
+    <div id="toast" class="fixed bottom-6 left-1/2 -translate-x-1/2 z-50 bg-champagne-100 text-obsidian-950 font-semibold text-xs tracking-wide px-5 py-3 rounded-full shadow-2xl border border-gold-400 flex items-center gap-2.5 opacity-0 pointer-events-none transition-all duration-300 translate-y-4">
+        <i data-lucide="check-circle-2" class="w-4 h-4 text-gold-600 shrink-0"></i>
+        <span id="toast-message">Listo</span>
+    </div>
+
+    <!-- Script principal (UI, Personalización VIP y Almacenamiento Local) -->
+    <script>
+        lucide.createIcons();
+
+        // Número oficial de WhatsApp de María del Rosario
+        const DEFAULT_HOST_WHATSAPP = '529241384814';
+        const MASTER_BACKUP_PIN = '2027';
+        const STORAGE_KEY = 'graduacion_mr_invitados_v1';
+
+        let currentGuestName = '';
+        let maxAssignedPasses = 1;
+        let hostWhatsAppPhone = DEFAULT_HOST_WHATSAPP;
+        let hostPinSessionActive = false;
+
+        // 1. LEER PARÁMETROS DE URL (?invitado=Nombre&pases=3)
+        function initPersonalizationFromURL() {
+            const params = new URLSearchParams(window.location.search);
+            const guestParam = params.get('invitado') || params.get('nombre') || '';
+            const passesParam = parseInt(params.get('pases') || params.get('lugares') || '1', 10);
+            const phoneParam = (params.get('tel') || params.get('wa') || DEFAULT_HOST_WHATSAPP).replace(/\D/g, '');
+            const isAdmin = params.get('admin') === '1';
+
+            const validPasses = (!isNaN(passesParam) && passesParam >= 1 && passesParam <= 15) ? passesParam : 1;
+            applyInvitationData(guestParam.trim(), validPasses, phoneParam || DEFAULT_HOST_WHATSAPP);
+
+            if (isAdmin) openAdminModal();
+        }
+
+        // Aplicar datos del invitado y restringir selector RSVP al límite de pases
+        function applyInvitationData(guestName, maxPasses, phone = DEFAULT_HOST_WHATSAPP) {
+            currentGuestName = guestName;
+            maxAssignedPasses = maxPasses;
+            hostWhatsAppPhone = phone || DEFAULT_HOST_WHATSAPP;
+
+            const heroGuestEl = document.getElementById('hero-guest-name');
+            const heroBadgeEl = document.getElementById('hero-passes-badge');
+            const rsvpNameInput = document.getElementById('guest-name');
+            const rsvpLimitText = document.getElementById('rsvp-limit-text');
+            const labelMaxPasses = document.getElementById('label-max-passes');
+            const guestsSelect = document.getElementById('guests-count');
+
+            if (guestName) {
+                heroGuestEl.innerText = guestName;
+                rsvpNameInput.value = guestName;
+            } else {
+                heroGuestEl.innerText = 'Apreciable Invitado(a)';
+                rsvpNameInput.value = '';
+            }
+
+            const passWord = maxPasses === 1 ? 'persona' : 'personas';
+            const placeWord = maxPasses === 1 ? 'lugar reservado' : 'lugares reservados';
+
+            heroBadgeEl.innerText = `Pase válido para: ${maxPasses} ${passWord}`;
+            rsvpLimitText.innerText = `Tienes hasta ${maxPasses} ${placeWord}`;
+            labelMaxPasses.innerText = maxPasses;
+
+            guestsSelect.innerHTML = '';
+            for (let i = 1; i <= maxPasses; i++) {
+                const option = document.createElement('option');
+                option.value = `${i} ${i === 1 ? 'persona' : 'personas'}`;
+                option.textContent = i === 1 
+                    ? (maxPasses === 1 ? '1 persona (solo yo)' : '1 persona') 
+                    : `${i} personas${i === maxPasses ? ' (pase completo)' : ''}`;
+                if (i === maxPasses) option.selected = true;
+                guestsSelect.appendChild(option);
+            }
+        }
+
+        // 2. CONTROL DE MODAL Y ACCESO CON PIN MAESTRO
+        function updateAdminModalViews() {
+            const loginView = document.getElementById('admin-login-view');
+            const dashboardView = document.getElementById('admin-dashboard-view');
+            const footerLabel = document.getElementById('footer-admin-label');
+
+            if (hostPinSessionActive) {
+                loginView.classList.add('hidden');
+                dashboardView.classList.remove('hidden');
+                footerLabel.innerText = 'Panel Anfitrión (Activo)';
+                updateGeneratedLink();
+                renderSavedGuestsList();
+            } else {
+                loginView.classList.remove('hidden');
+                dashboardView.classList.add('hidden');
+                footerLabel.innerText = 'Acceso Anfitrión';
+            }
+            lucide.createIcons();
+        }
+
+        function openAdminModal() {
+            document.getElementById('login-error-msg').classList.add('hidden');
+            document.getElementById('admin-guest-name').value = currentGuestName || '';
+            document.getElementById('admin-passes').value = String(maxAssignedPasses || 2);
+            document.getElementById('admin-phone').value = hostWhatsAppPhone || DEFAULT_HOST_WHATSAPP;
+            updateAdminModalViews();
+            document.getElementById('admin-modal').classList.remove('hidden');
+        }
+
+        function closeAdminModal() {
+            document.getElementById('admin-modal').classList.add('hidden');
+        }
+
+        function verifyMasterPin(e) {
+            e.preventDefault();
+            const pinVal = document.getElementById('master-pin-input').value.trim();
+            const errEl = document.getElementById('login-error-msg');
+
+            if (pinVal === MASTER_BACKUP_PIN) {
+                hostPinSessionActive = true;
+                document.getElementById('master-pin-input').value = '';
+                errEl.classList.add('hidden');
+                updateAdminModalViews();
+                showToast('Bienvenida, María del Rosario');
+            } else {
+                errEl.innerText = 'PIN incorrecto. Verifica tu clave de anfitriona.';
+                errEl.classList.remove('hidden');
+            }
+        }
+
+        function signOutHost() {
+            hostPinSessionActive = false;
+            updateAdminModalViews();
+            closeAdminModal();
+            showToast('Panel de anfitrión bloqueado');
+        }
+
+        function buildCustomURL(customName = null, customPasses = null, customPhone = null) {
+            const name = customName !== null ? customName : document.getElementById('admin-guest-name').value.trim();
+            const passes = customPasses !== null ? customPasses : document.getElementById('admin-passes').value;
+            const phone = (customPhone !== null ? customPhone : document.getElementById('admin-phone').value).replace(/\D/g, '');
+
+            const baseUrl = window.location.origin + window.location.pathname;
+            const url = new URL(baseUrl);
+            if (name) url.searchParams.set('invitado', name);
+            url.searchParams.set('pases', passes);
+            if (phone && phone !== DEFAULT_HOST_WHATSAPP) {
+                url.searchParams.set('tel', phone);
+            }
+
+            return url.toString();
+        }
+
+        function updateGeneratedLink() {
+            document.getElementById('generated-url-display').innerText = buildCustomURL();
+        }
+
+        function copyTextToClipboard(text) {
+            const tempInput = document.createElement('textarea');
+            tempInput.value = text;
+            document.body.appendChild(tempInput);
+            tempInput.select();
+            document.execCommand('copy');
+            document.body.removeChild(tempInput);
+        }
+
+        // Gestión local en el navegador (localStorage)
+        function getSavedGuests() {
+            try {
+                return JSON.parse(localStorage.getItem(STORAGE_KEY) || '[]');
+            } catch (e) {
+                return [];
+            }
+        }
+
+        function setSavedGuests(list) {
+            try {
+                localStorage.setItem(STORAGE_KEY, JSON.stringify(list));
+            } catch (e) {
+                console.error(e);
+            }
+        }
+
+        function saveGuestToLocal(name, passes, phone, url) {
+            const list = getSavedGuests();
+            const id = name.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/(^-|-$)/g, '') || `inv-${Date.now()}`;
+            const existingIndex = list.findIndex(item => item.id === id);
+            const entry = {
+                id,
+                name,
+                passes: Number(passes),
+                phone: phone || DEFAULT_HOST_WHATSAPP,
+                url,
+                updatedAt: Date.now()
+            };
+
+            if (existingIndex >= 0) {
+                list[existingIndex] = entry;
+            } else {
+                list.unshift(entry);
+            }
+            setSavedGuests(list);
+            renderSavedGuestsList();
+        }
+
+        function renderSavedGuestsList() {
+            const items = getSavedGuests();
+            const listEl = document.getElementById('saved-guests-list');
+            const countEl = document.getElementById('saved-guests-count');
+            const sumEl = document.getElementById('total-passes-sum');
+
+            countEl.innerText = items.length;
+            const totalPasses = items.reduce((acc, item) => acc + (Number(item.passes) || 0), 0);
+            sumEl.innerText = `${totalPasses} ${totalPasses === 1 ? 'pase asignado' : 'pases asignados'}`;
+
+            if (items.length === 0) {
+                listEl.innerHTML = `<p class="text-xs text-champagne-400/60 text-center py-4 italic">Aún no hay invitados guardados en este dispositivo.</p>`;
+                return;
+            }
+
+            listEl.innerHTML = '';
+            items.forEach((item) => {
+                const row = document.createElement('div');
+                row.className = 'flex items-center justify-between gap-2 bg-obsidian-950/90 border border-gold-400/20 rounded-xl px-3.5 py-2.5';
+
+                const info = document.createElement('div');
+                info.className = 'min-w-0 flex-1';
+                info.innerHTML = `
+                    <p class="text-xs font-semibold text-champagne-100 truncate">${item.name}</p>
+                    <p class="text-[10px] text-gold-300/80">${item.passes} ${item.passes === 1 ? 'pase' : 'pases'}</p>
+                `;
+
+                const actions = document.createElement('div');
+                actions.className = 'flex items-center gap-1.5 shrink-0';
+
+                const copyBtn = document.createElement('button');
+                copyBtn.type = 'button';
+                copyBtn.title = 'Copiar enlace';
+                copyBtn.className = 'p-1.5 rounded-lg bg-obsidian-800 hover:bg-obsidian-700 text-gold-300 border border-gold-400/30 transition-colors';
+                copyBtn.innerHTML = '<i data-lucide="copy" class="w-3.5 h-3.5"></i>';
+                copyBtn.onclick = () => {
+                    const freshUrl = buildCustomURL(item.name, item.passes, item.phone || DEFAULT_HOST_WHATSAPP);
+                    copyTextToClipboard(freshUrl);
+                    showToast(`Enlace de ${item.name} copiado`);
+                };
+
+                const waBtn = document.createElement('button');
+                waBtn.type = 'button';
+                waBtn.title = 'Enviar por WhatsApp';
+                waBtn.className = 'p-1.5 rounded-lg bg-obsidian-800 hover:bg-obsidian-700 text-gold-300 border border-gold-400/30 transition-colors';
+                waBtn.innerHTML = '<i data-lucide="send" class="w-3.5 h-3.5"></i>';
+                waBtn.onclick = () => {
+                    const freshUrl = buildCustomURL(item.name, item.passes, item.phone || DEFAULT_HOST_WHATSAPP);
+                    const msg = `🎓 *¡Te invito a mi Gala de Graduación!* 🎓\n\nHola *${item.name}*, con mucha emoción te comparto tu pase personalizado (válido para *${item.passes} ${item.passes == 1 ? 'persona' : 'personas'}*) para celebrar juntos el cierre de mi carrera como *Ingeniera Química*.\n\n📅 *Sábado 2 de enero de 2027* | ⏰ *7:00 p.m.*\n📍 *Salón Los Farolitos*\n\n✨ *Abre tu invitación y confirma tu asistencia aquí:*\n${freshUrl}`;
+                    window.open(`https://api.whatsapp.com/send?text=${encodeURIComponent(msg)}`, '_blank', 'noopener,noreferrer');
+                };
+
+                const delBtn = document.createElement('button');
+                delBtn.type = 'button';
+                delBtn.title = 'Eliminar';
+                delBtn.className = 'p-1.5 rounded-lg bg-obsidian-800 hover:bg-red-950/60 text-champagne-400 hover:text-red-300 border border-champagne-400/20 transition-colors';
+                delBtn.innerHTML = '<i data-lucide="trash-2" class="w-3.5 h-3.5"></i>';
+                delBtn.onclick = () => {
+                    const updated = getSavedGuests().filter(g => g.id !== item.id);
+                    setSavedGuests(updated);
+                    renderSavedGuestsList();
+                    showToast('Invitado eliminado');
+                };
+
+                actions.appendChild(copyBtn);
+                actions.appendChild(waBtn);
+                actions.appendChild(delBtn);
+                row.appendChild(info);
+                row.appendChild(actions);
+                listEl.appendChild(row);
+            });
+
+            lucide.createIcons();
+        }
+
+        function saveAndCopyGuestLink() {
+            if (!hostPinSessionActive) {
+                showToast('Desbloquea el panel primero');
+                return;
+            }
+            const name = document.getElementById('admin-guest-name').value.trim();
+            const passes = parseInt(document.getElementById('admin-passes').value, 10);
+            const phone = document.getElementById('admin-phone').value.replace(/\D/g, '') || DEFAULT_HOST_WHATSAPP;
+
+            const finalUrl = buildCustomURL(name, passes, phone);
+            copyTextToClipboard(finalUrl);
+
+            if (name) {
+                saveGuestToLocal(name, passes, phone, finalUrl);
+            }
+            showToast(name ? `¡Invitación de ${name} guardada y copiada!` : '¡Enlace copiado al portapapeles!');
+        }
+
+        function shareGuestViaWhatsApp() {
+            if (!hostPinSessionActive) return;
+            const name = document.getElementById('admin-guest-name').value.trim() || 'Apreciable Invitado(a)';
+            const passes = document.getElementById('admin-passes').value;
+            const phone = document.getElementById('admin-phone').value.replace(/\D/g, '') || DEFAULT_HOST_WHATSAPP;
+            const finalUrl = buildCustomURL(name, passes, phone);
+
+            if (document.getElementById('admin-guest-name').value.trim()) {
+                saveGuestToLocal(name, passes, phone, finalUrl);
+            }
+
+            const msg = `🎓 *¡Te invito a mi Gala de Graduación!* 🎓\n\nHola *${name}*, con mucha emoción te comparto tu pase personalizado (válido para *${passes} ${passes == 1 ? 'persona' : 'personas'}*) para celebrar juntos el cierre de mi carrera como *Ingeniera Química*.\n\n📅 *Sábado 2 de enero de 2027* | ⏰ *7:00 p.m.*\n📍 *Salón Los Farolitos*\n\n✨ *Abre tu invitación y confirma tu asistencia aquí:*\n${finalUrl}`;
+            window.open(`https://api.whatsapp.com/send?text=${encodeURIComponent(msg)}`, '_blank', 'noopener,noreferrer');
+        }
+
+        function applyPreviewInPage() {
+            if (!hostPinSessionActive) return;
+            const name = document.getElementById('admin-guest-name').value.trim();
+            const passes = parseInt(document.getElementById('admin-passes').value, 10);
+            const phone = document.getElementById('admin-phone').value.replace(/\D/g, '') || DEFAULT_HOST_WHATSAPP;
+
+            applyInvitationData(name, passes, phone);
+            closeAdminModal();
+            document.getElementById('preview-banner').classList.remove('hidden');
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+            showToast(`Vista previa: ${name || 'Invitado'} (${passes} pases)`);
+        }
+
+        // 3. PARTÍCULAS BOKEH DORADAS
+        function createBokeh() {
+            const container = document.getElementById('bokeh-container');
+            for (let i = 0; i < 22; i++) {
+                const dot = document.createElement('div');
+                dot.classList.add('bokeh-dot');
+                const size = Math.random() * 9 + 3;
+                dot.style.width = `${size}px`;
+                dot.style.height = `${size}px`;
+                dot.style.left = `${Math.random() * 100}%`;
+                dot.style.top = `${Math.random() * 100}%`;
+                dot.style.animationDelay = `${Math.random() * 6}s`;
+                dot.style.animationDuration = `${Math.random() * 6 + 6}s`;
+                container.appendChild(dot);
+            }
+        }
+
+        // 4. CUENTA REGRESIVA EN TIEMPO REAL
+        const targetDate = new Date('2027-01-02T19:00:00').getTime();
+
+        function updateCountdown() {
+            const now = new Date().getTime();
+            const distance = targetDate - now;
+
+            if (distance <= 0) {
+                ['cd-days', 'cd-hours', 'cd-minutes', 'cd-seconds'].forEach(id => {
+                    document.getElementById(id).innerText = '00';
+                });
+                return;
+            }
+
+            const days = Math.floor(distance / (1000 * 60 * 60 * 24));
+            const hours = Math.floor((distance % (1000 * 60 * 60 * 24)) / (1000 * 60 * 60));
+            const minutes = Math.floor((distance % (1000 * 60 * 60)) / (1000 * 60));
+            const seconds = Math.floor((distance % (1000 * 60)) / 1000);
+
+            document.getElementById('cd-days').innerText = String(days).padStart(2, '0');
+            document.getElementById('cd-hours').innerText = String(hours).padStart(2, '0');
+            document.getElementById('cd-minutes').innerText = String(minutes).padStart(2, '0');
+            document.getElementById('cd-seconds').innerText = String(seconds).padStart(2, '0');
+        }
+
+        // 5. ANIMACIONES AL SCROLL
+        const observer = new IntersectionObserver((entries) => {
+            entries.forEach(entry => {
+                if (entry.isIntersecting) entry.target.classList.add('active');
+            });
+        }, { threshold: 0.12 });
+        document.querySelectorAll('.reveal').forEach(el => observer.observe(el));
+
+        // 6. SOBRE INTERACTIVO
+        function toggleEnvelope() {
+            document.getElementById('interactive-envelope').classList.toggle('envelope-open');
+        }
+
+        // 7. ARCHIVO DE CALENDARIO (.ICS)
+        function downloadICS() {
+            const icsContent = [
+                'BEGIN:VCALENDAR',
+                'VERSION:2.0',
+                'PRODID:-//Gala Graduacion Maria del Rosario//ES',
+                'BEGIN:VEVENT',
+                'DTSTART:20270102T190000',
+                'DTEND:20270103T020000',
+                'SUMMARY:Gala de Graduación - María del Rosario Flores López (Ing. Química)',
+                'DESCRIPTION:Recepción de graduación de María del Rosario Flores López. Etiqueta Formal. Sugerencia de regalo: Lluvia de sobres.',
+                'LOCATION:Salón Los Farolitos (https://share.google/sFEBDSqaQTS3EgiGw)',
+                'END:VEVENT',
+                'END:VCALENDAR'
+            ].join('\r\n');
+
+            const blob = new Blob([icsContent], { type: 'text/calendar;charset=utf-8' });
+            const link = document.createElement('a');
+            link.href = URL.createObjectURL(blob);
+            link.setAttribute('download', 'Gala_Graduacion_Maria_del_Rosario.ics');
+            document.body.appendChild(link);
+            link.click();
+            document.body.removeChild(link);
+            showToast('Evento guardado para tu calendario');
+        }
+
+        // 8. CONFIRMACIÓN RSVP DIRECTA A TU WHATSAPP (+52 924 138 4814)
+        function toggleGuestsCount() {
+            const attendance = document.getElementById('attendance').value;
+            const wrapper = document.getElementById('guests-count-wrapper');
+            if (attendance.includes('No')) {
+                wrapper.style.opacity = '0.4';
+                wrapper.style.pointerEvents = 'none';
+            } else {
+                wrapper.style.opacity = '1';
+                wrapper.style.pointerEvents = 'auto';
+            }
+        }
+
+        function buildRSVPText() {
+            const name = document.getElementById('guest-name').value.trim();
+            const attendance = document.getElementById('attendance').value;
+            const count = document.getElementById('guests-count').value;
+            const note = document.getElementById('guest-note').value.trim();
+
+            if (!name) {
+                showToast('Por favor escribe tu nombre primero');
+                document.getElementById('guest-name').focus();
+                return null;
+            }
+
+            let message = `🎓 *Confirmación - Gala de Graduación María del Rosario*\n\n`;
+            message += `👤 *Invitado:* ${name}\n`;
+            message += `✨ *Asistencia:* ${attendance}\n`;
+            if (!attendance.includes('No')) {
+                message += `🎟️ *Asistentes confirmados:* ${count} (de ${maxAssignedPasses} asignados)\n`;
+            }
+            if (note) {
+                message += `💌 *Dedicatoria:* "${note}"\n`;
+            }
+            return message;
+        }
+
+        function handleRSVP(e) {
+            e.preventDefault();
+            const text = buildRSVPText();
+            if (!text) return;
+
+            const targetPhone = hostWhatsAppPhone || DEFAULT_HOST_WHATSAPP;
+            const waUrl = `https://wa.me/${targetPhone}?text=${encodeURIComponent(text)}`;
+            window.open(waUrl, '_blank', 'noopener,noreferrer');
+        }
+
+        function copyRSVPMessage() {
+            const text = buildRSVPText();
+            if (!text) return;
+
+            copyTextToClipboard(text);
+            showToast('Confirmación copiada al portapapeles');
+        }
+
+        // 9. TOAST
+        function showToast(msg) {
+            const toast = document.getElementById('toast');
+            document.getElementById('toast-message').innerText = msg;
+            toast.classList.remove('opacity-0', 'translate-y-4');
+            toast.classList.add('opacity-100', 'translate-y-0');
+
+            setTimeout(() => {
+                toast.classList.add('opacity-0', 'translate-y-4');
+                toast.classList.remove('opacity-100', 'translate-y-0');
+            }, 3200);
+        }
+
+        createBokeh();
+        initPersonalizationFromURL();
+        updateCountdown();
+        setInterval(updateCountdown, 1000);
+    </script>
+</body>
+</html>
